@@ -1,0 +1,19 @@
+{
+    "user": [
+        {
+            "username": "sakshi",
+            "email": "sakshi@gmail.com",
+            "password": "hashed_password_here"
+        },
+        {
+            "name": "Rahul",
+            "email": "Rahul@gmail.com",
+            "password": "hash_password"
+        },
+        {
+            "name": "khushi",
+            "email": "khushi@gmail.com",
+            "password": "has_password"
+        }
+    ]
+}

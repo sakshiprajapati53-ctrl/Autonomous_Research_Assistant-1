@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.faiss
+*.db
+uploads/
+generated_reports/
+.idea/
+.vscode/
