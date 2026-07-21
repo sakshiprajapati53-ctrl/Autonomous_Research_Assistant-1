@@ -1,19 +1,9 @@
 {
     "user": [
         {
-            "username": "sakshi",
-            "email": "sakshi@gmail.com",
-            "password": "hashed_password_here"
-        },
-        {
-            "name": "Rahul",
-            "email": "Rahul@gmail.com",
-            "password": "hash_password"
-        },
-        {
-            "name": "khushi",
-            "email": "khushi@gmail.com",
-            "password": "has_password"
+            "name": "rahul",
+            "email": "rahul@gmail.com",
+            "password": "$2b$12$AP25kZTfxTE.LXS8mcjOp.QE5/ooJ83hDb0N9moLE8WgdhwQ9KnKi"
         }
     ]
 }
