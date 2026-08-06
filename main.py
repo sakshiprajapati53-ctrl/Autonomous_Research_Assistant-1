@@ -5,6 +5,8 @@ import json
 from routers.upload import router as upload_router
 from routers.research import router as research_router
 from service.llm import generate_response
+from routers.report import router as report_router
+
 
 app = FastAPI(
     title="Autonomous Research Assistant"
@@ -13,6 +15,7 @@ app = FastAPI(
 # Routers
 app.include_router(upload_router)
 app.include_router(research_router)
+app.include_router(report_router)
 
 # Password hashing
 
@@ -119,7 +122,7 @@ class UserLogin(BaseModel):
     password: str
 
 @app.post("/login")
-def login(data: UserLogin):
+def Login(data: UserLogin):
     file_path = "user.json"
 
     try:
