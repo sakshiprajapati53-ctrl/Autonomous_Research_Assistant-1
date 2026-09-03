@@ -16,12 +16,9 @@ def generate_pdf(topic,report,citations):
     story.append(Spacer(1,20))
     story.append(Paragraph(report.replace("\n","<b/>"), styles["BodyText"]))
     story.append(Spacer(1,20))
-    story.append(
-        Paragraph("<b>Citations</b>", styles["Heading2"])
-    )
+    story.append(Paragraph("<b>Citations</b>", styles["Heading2"]))
 
     for citation in citations:
-
         story.append(Paragraph(citation, styles["BodyText"]))
 
     docs.build(story)

@@ -17,9 +17,7 @@ DB_PATH = os.path.join(BASE_DIR, "..", "vector_db")
 os.makedirs(DB_PATH, exist_ok=True)
 
 def create_vector_store(chunks):
-    """
-    Create FAISS index from document chunks
-    """
+    """Create FAISS index from document chunks"""
 
     db = FAISS.from_documents(
         documents=chunks,
@@ -27,14 +25,10 @@ def create_vector_store(chunks):
     )
 
     db.save_local(DB_PATH)
-
     return db
 
-
 def load_vector_store():
-    """
-    Load existing FAISS index
-    """
+    """Load existing FAISS index"""
 
     index_file = os.path.join(DB_PATH, "index.faiss")
     if not os.path.exists(DB_PATH):
@@ -57,13 +51,10 @@ def add_documents(chunks):
         db.add_documents(chunks)
 
     db.save_local(DB_PATH)
-
     return db
 
 def get_retriever():
-
     db = load_vector_store()
-
     if db is None:
         return None
     

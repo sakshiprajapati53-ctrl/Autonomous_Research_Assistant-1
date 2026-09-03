@@ -4,6 +4,11 @@
             "name": "rahul",
             "email": "rahul@gmail.com",
             "password": "$2b$12$AP25kZTfxTE.LXS8mcjOp.QE5/ooJ83hDb0N9moLE8WgdhwQ9KnKi"
+        },
+        {
+            "name": "khushi prajapati",
+            "email": "khushi@234",
+            "password": "$2b$12$yfGUg/KpJqtzQ9Dp1nnuDOQyNWso3roD0dpBd3sewlvc3zh.OTytO"
         }
     ]
 }
