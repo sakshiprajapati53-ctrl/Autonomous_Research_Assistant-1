@@ -1,6 +1,8 @@
 # Autonomous Research Assistant
 
-An AI-powered Autonomous Research Assistant that analyzes multiple PDF documents, retrieves relevant information using Retrieval-Augmented Generation (RAG), and generates structured research reports.
+An AI-powered Autonomous Research Assistant that helps users research a topic, generate structured research reports, provide citations, and interact with the generated research through an intelligent chatbot.
+
+The system uses a multi-agent architecture with LangGraph, Gemini, FastAPI, Streamlit, and SQLite-based conversation memory.
 
 ## Features
 
@@ -8,11 +10,11 @@ An AI-powered Autonomous Research Assistant that analyzes multiple PDF documents
 - Upload Multiple PDFs
 - PDF Text Extraction
 - Document Chunking
-- Hugging Face Embeddings
 - FAISS Vector Database
 - Retrieval-Augmented Generation (RAG)
 - Multi-Agent Workflow
 - AI Report Generation
+- AI Chatbot 
 - Download Report as PDF
 - Docker Support
 
@@ -25,11 +27,11 @@ An AI-powered Autonomous Research Assistant that analyzes multiple PDF documents
 - Python
 - LangChain
 - LangGraph
+- LangSmith
 - JWT Authentication
 
 ### AI
-- Ollama
-- Hugging Face
+- Google Gemini
 - FAISS
 - Sentence Transformers
 
@@ -46,7 +48,6 @@ An AI-powered Autonomous Research Assistant that analyzes multiple PDF documents
 ```text
 backend/
 frontend/
-uploads/
 generated_reports/
 Dockerfile
 README.md
@@ -103,7 +104,7 @@ streamlit run app.py
 - Research Memory
 - PostgreSQL Database
 - Redis Cache
-- Multi-LLM Support
+- LLM Support
 - Advanced Report Templates
 - Source Citations
 

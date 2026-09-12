@@ -2,9 +2,56 @@ import streamlit as st
 import requests
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage
-from agents.chatbot_graph import chatbot
+from agents.chatbot_graph import chatbot,retrieve_all_threads
+# FOR REPORT DOWNLOAD
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import inch
+from io import BytesIO
 
+def create_pdf(report_text):
+    buffer = BytesIO()
+
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=40,
+        bottomMargin=40
+    )
+
+    styles = getSampleStyleSheet()
+
+    story = []
+
+    for paragraph in report_text.split("\n"):
+
+        paragraph = paragraph.strip()
+
+        if paragraph:
+
+            story.append(
+                Paragraph(
+                    paragraph,
+                    styles["BodyText"]
+                )
+            )
+
+            story.append(
+                Spacer(1, 8)
+            )
+
+    doc.build(story)
+
+    buffer.seek(0)
+
+    return buffer
+
+# =========================================================
 # CONFIG
+# =========================================================
 
 BASE_URL = "http://127.0.0.1:8000"
 
@@ -14,7 +61,10 @@ st.set_page_config(
     layout="wide"
 )
 
-# UTILITY FUNCTIONS
+
+# =========================================================
+# CHATBOT UTILITY FUNCTIONS
+# =========================================================
 
 def generate_thread_id():
     return str(uuid.uuid4())
@@ -27,9 +77,12 @@ def add_thread(thread_id):
 
 
 def reset_chat():
+
     thread_id = generate_thread_id()
+
     st.session_state["thread_id"] = thread_id
     st.session_state["message_history"] = []
+
     add_thread(thread_id)
 
 
@@ -44,12 +97,14 @@ def load_conversation(thread_id):
     state = chatbot.get_state(config)
 
     messages = state.values.get("messages", [])
+
     temp_messages = []
 
     for msg in messages:
 
         if isinstance(msg, HumanMessage):
             role = "user"
+
         elif isinstance(msg, AIMessage):
             role = "assistant"
 
@@ -63,7 +118,10 @@ def load_conversation(thread_id):
 
     return temp_messages
 
+
+# =========================================================
 # SESSION STATE
+# =========================================================
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -92,19 +150,24 @@ if "thread_id" not in st.session_state:
 if "chat_threads" not in st.session_state:
     st.session_state.chat_threads = []
 
+
+# Add current thread
 add_thread(st.session_state.thread_id)
 
+
+# =========================================================
 # MAIN TITLE
+# =========================================================
 
-st.title("Autonomous Research Assistant")
+st.title("🔎 Autonomous Research Assistant")
 
 
+# =========================================================
 # SIDEBAR
-
+# =========================================================
 
 st.sidebar.title("ResearchAI")
 st.sidebar.caption("Autonomous Research Assistant")
-
 
 if st.session_state.logged_in:
 
@@ -123,7 +186,10 @@ page = st.sidebar.radio(
     ]
 )
 
+
+# =========================================================
 # LOGIN PAGE
+# =========================================================
 
 if page == "Login":
 
@@ -145,6 +211,8 @@ if page == "Login":
 
             st.session_state.research_report = None
             st.session_state.citations = []
+
+            st.session_state.message_history = []
 
             st.success("Logged out successfully")
 
@@ -187,9 +255,7 @@ if page == "Login":
                         st.session_state.logged_in = True
                         st.session_state.email = email
 
-                        st.success(
-                            "Login Successful"
-                        )
+                        st.success("Login Successful")
 
                         st.rerun()
 
@@ -204,11 +270,13 @@ if page == "Login":
                     )
 
 
+# =========================================================
 # UPLOAD PDF PAGE
+# =========================================================
 
 elif page == "Upload PDFs":
 
-    st.header("Upload PDF Files")
+    st.header("📄 Upload PDF Files")
 
     if not st.session_state.logged_in:
 
@@ -226,30 +294,51 @@ elif page == "Upload PDFs":
     )
 
     if st.session_state.uploaded_file_names:
+
         st.subheader("Uploaded Files")
+
         for file_name in st.session_state.uploaded_file_names:
-            st.write(f"{file_name}")
+            st.write(f"📄 {file_name}")
 
     if st.button("Upload"):
+
         if not uploaded_files:
 
-            st.warning("Please upload at least one PDF.")
+            st.warning(
+                "Please upload at least one PDF."
+            )
 
         else:
+
             files = []
+
             for file in uploaded_files:
-                files.append(("files",(file.name,file.getvalue(),"application/pdf")))
+
+                files.append(
+                    (
+                        "files",
+                        (
+                            file.name,
+                            file.getvalue(),
+                            "application/pdf"
+                        )
+                    )
+                )
 
             try:
+
                 response = requests.post(
                     f"{BASE_URL}/upload",
                     files=files
                 )
 
                 if response.status_code == 200:
-                    st.success("PDF Uploaded Successfully")
 
-                    st.session_state.uploaded_files = (uploaded_files)
+                    st.success(
+                        "PDF Uploaded Successfully"
+                    )
+
+                    st.session_state.uploaded_files = uploaded_files
 
                     st.session_state.uploaded_file_names = [
                         file.name
@@ -259,22 +348,31 @@ elif page == "Upload PDFs":
                     st.json(response.json())
 
                 else:
+
                     st.error(response.text)
 
             except requests.exceptions.ConnectionError:
-                st.error("FastAPI server is not running.")
+
+                st.error(
+                    "FastAPI server is not running."
+                )
 
 
+# =========================================================
 # GENERATE REPORT PAGE
+# =========================================================
 
 elif page == "Generate Report":
-    st.header("Generate Research Report")
+
+    st.header("📑 Generate Research Report")
 
     if not st.session_state.logged_in:
+
         st.warning("Please login first.")
         st.stop()
 
     if not st.session_state.uploaded_file_names:
+
         st.warning(
             "Please upload at least one PDF first."
         )
@@ -282,8 +380,9 @@ elif page == "Generate Report":
         st.stop()
 
     st.subheader("Uploaded Documents")
+
     for file_name in st.session_state.uploaded_file_names:
-        st.write(f"{file_name}")
+        st.write(f"📄 {file_name}")
 
     topic = st.text_input(
         "Research Topic",
@@ -291,15 +390,21 @@ elif page == "Generate Report":
     )
 
     if st.button("Generate Report"):
+
         if not topic.strip():
+
             st.warning(
                 "Enter a research topic."
             )
+
         else:
+
             with st.spinner(
                 "Generating research report..."
             ):
+
                 try:
+
                     response = requests.post(
                         f"{BASE_URL}/research",
                         json={
@@ -308,9 +413,20 @@ elif page == "Generate Report":
                     )
 
                     if response.status_code == 200:
+
                         data = response.json()
+
                         st.session_state.research_report = (
                             data.get("report", "")
+                        )
+                        pdf_file = create_pdf(
+                            st.session_state.research_report
+                        )
+                        st.download_button(
+                            label="📥 Download Research Report",
+                            data=pdf_file,
+                            file_name="research_report.pdf",
+                            mime="application/pdf"
                         )
 
                         st.session_state.citations = (
@@ -322,67 +438,141 @@ elif page == "Generate Report":
                         )
 
                     else:
+
                         st.error(response.text)
 
                 except requests.exceptions.ConnectionError:
+
                     st.error(
                         "FastAPI server is not running."
                     )
 
+
+    # -----------------------------------------------------
     # DISPLAY REPORT
+    # -----------------------------------------------------
 
     if st.session_state.research_report:
+
         st.divider()
-        st.subheader(" Research Report")
+
+        st.subheader("📑 Research Report")
+
         st.markdown(
             st.session_state.research_report
         )
-        st.subheader(" Citations")
+
+        st.subheader("🔗 Citations")
+
         if st.session_state.citations:
+
             for citation in st.session_state.citations:
+
                 st.write(
                     "•",
                     citation
                 )
+
         else:
+
             st.info(
                 "No citations available."
             )
 
+
+# =========================================================
 # CHATBOT PAGE
+# =========================================================
 
 elif page == "Chatbot":
 
-    st.header("ResearchAI Chatbot")
+    # ========================================================
+    # CHATBOT HEADER
+    # ========================================================
 
-    st.caption(
-        "Ask questions, discuss your research, "
-        "or request new research."
+    st.header("🤖 ResearchAI Chatbot")
+
+    st.write(
+        "Ask questions about your research report "
+        "or have a normal conversation with ResearchAI."
     )
 
-    # NEW CHAT
 
-    if st.button("New Chat"):
-        reset_chat()
+    # ========================================================
+    # CHECK RESEARCH REPORT
+    # ========================================================
+
+    if st.session_state.research_report:
+
+        st.success(
+            "📄 Research report is available to the chatbot."
+        )
+
+    else:
+
+        st.warning(
+            "⚠️ No research report found. "
+            "Generate a research report first."
+        )
+
+
+    # ========================================================
+    # NEW CHAT BUTTON
+    # ========================================================
+
+    if st.button("➕ New Chat"):
+
+        thread_id = generate_thread_id()
+
+        st.session_state["thread_id"] = thread_id
+
+        st.session_state["message_history"] = []
+
+        add_thread(thread_id)
+
         st.rerun()
 
-    # PREVIOUS CONVERSATIONS
-    
-    st.sidebar.subheader("My Conversations")
+
+    # ========================================================
+    # LOAD SAVED THREADS
+    # ========================================================
+
+    saved_threads = retrieve_all_threads()
+
+    for thread_id in saved_threads:
+
+        if thread_id not in st.session_state["chat_threads"]:
+
+            st.session_state["chat_threads"].append(
+                thread_id
+            )
+
+
+    # ========================================================
+    # SIDEBAR CONVERSATIONS
+    # ========================================================
+
+    st.sidebar.subheader("💬 My Conversations")
+
     for thread_id in st.session_state["chat_threads"]:
+
         if st.sidebar.button(
-            thread_id,
+            str(thread_id),
             key=f"thread_{thread_id}"
         ):
 
             st.session_state["thread_id"] = thread_id
+
             st.session_state["message_history"] = (
                 load_conversation(thread_id)
             )
 
             st.rerun()
 
+
+    # ========================================================
     # DISPLAY CHAT HISTORY
+    # ========================================================
 
     for message in st.session_state["message_history"]:
 
@@ -394,15 +584,26 @@ elif page == "Chatbot":
                 message["content"]
             )
 
+
+    # ========================================================
     # CHAT INPUT
+    # ========================================================
 
     user_input = st.chat_input(
-        "Ask anything..."
+        "Ask anything about your research..."
     )
 
 
+    # ========================================================
+    # USER SENDS MESSAGE
+    # ========================================================
+
     if user_input:
-        # USER MESSAGE
+
+        # ----------------------------------------------------
+        # Display user message
+        # ----------------------------------------------------
+
         st.session_state["message_history"].append(
             {
                 "role": "user",
@@ -411,25 +612,48 @@ elif page == "Chatbot":
         )
 
         with st.chat_message("user"):
+
             st.markdown(user_input)
 
-        # CONFIG
+
+        # ----------------------------------------------------
+        # Thread configuration
+        # ----------------------------------------------------
 
         config = {
             "configurable": {
-                "thread_id": (
+                "thread_id":
                     st.session_state["thread_id"]
-                )
             }
         }
 
-        # AI RESPONSE
+
+        # ----------------------------------------------------
+        # Research report
+        # ----------------------------------------------------
+
+        research_report = (
+            st.session_state.get(
+                "research_report",
+                ""
+            )
+        )
+
+
+        # ----------------------------------------------------
+        # Ask chatbot
+        # ----------------------------------------------------
 
         with st.chat_message("assistant"):
+
             try:
+
                 ai_message = st.write_stream(
+
                     message_chunk.content
+
                     for message_chunk, metadata
+
                     in chatbot.stream(
 
                         {
@@ -437,15 +661,25 @@ elif page == "Chatbot":
                                 HumanMessage(
                                     content=user_input
                                 )
-                            ]
+                            ],
+
+                            "research_report":
+                                research_report,
+
+                            "route":
+                                ""
                         },
 
                         config=config,
+
                         stream_mode="messages"
                     )
                 )
 
-                # SAVE AI MESSAGE
+
+                # ------------------------------------------------
+                # Save assistant response
+                # ------------------------------------------------
 
                 st.session_state[
                     "message_history"
@@ -456,7 +690,9 @@ elif page == "Chatbot":
                     }
                 )
 
+
             except Exception as e:
+
                 st.error(
                     f"Chatbot error: {str(e)}"
                 )
