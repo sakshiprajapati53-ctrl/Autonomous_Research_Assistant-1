@@ -10,7 +10,6 @@ langsmith-langchain-langchain-google-genai
 deepagents
 langgraph-checkpoint-sqlite
 
-
 faiss-cpu
 sentence-transformers
 transformers
@@ -18,9 +17,9 @@ huggingface-hub
 
 pypdf
 python-dotenv
+beautifulsoup4
 
 reportlab
-
 pydantic
 
 numpy
@@ -33,5 +32,4 @@ python-jose[cryptography]
 passlib[bcrypt]
 
 sqlalchemy
-
 requests

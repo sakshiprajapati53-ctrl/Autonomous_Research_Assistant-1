@@ -9,6 +9,11 @@
             "name": "khushi prajapati",
             "email": "khushi@234",
             "password": "$2b$12$yfGUg/KpJqtzQ9Dp1nnuDOQyNWso3roD0dpBd3sewlvc3zh.OTytO"
+        },
+        {
+            "name": "Kunal Bansal",
+            "email": "kunal123@gmail.com",
+            "password": "$2b$12$ClJyq.klh9.Ec8Js.MtdA.GAghGk86f4M.PPN1Oe.2/1lY..ViDmq"
         }
     ]
 }

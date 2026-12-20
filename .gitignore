@@ -8,3 +8,7 @@ uploads/
 generated_reports/
 .idea/
 .vscode/
+data/uploads/*
+data/processed/*
+data/reports/*
+.pytest_cache/

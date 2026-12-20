@@ -1,106 +1,107 @@
+import os
+from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from agents.graph import graph
 from service.pdf_export import generate_pdf
-import os
 
 router = APIRouter()
-UPLOAD_FOLDER = "uploads"
+UPLOAD_FOLDER = Path("uploads")
 
 class ReportRequest(BaseModel):
-    topic: str
-
+    topic: str = Field(
+        min_length=3,
+        max_length=500,
+        description="Research topic"
+    )
 
 @router.post("/report")
 async def create_report(request: ReportRequest):
-
-    # -------------------------------------------------
-    # Find uploaded PDF
-    # -------------------------------------------------
-
-    if not os.path.exists(UPLOAD_FOLDER):
+    topic = request.topic.strip()
+    if len(topic) < 3:
         raise HTTPException(
-            status_code=404,
-            detail="Upload folder not found."
+            status_code=400,
+            detail="Please provide a valid research topic."
         )
 
+    # Check upload directory
+    if not UPLOAD_FOLDER.is_dir():
+        raise HTTPException(
+            status_code=404,
+            detail="Upload folder not found. Please upload a PDF first."
+        )
+
+    # Find uploaded PDF files
     pdf_files = [
-        file
-        for file in os.listdir(UPLOAD_FOLDER)
-        if file.lower().endswith(".pdf")
+        str(path.resolve())
+        for path in UPLOAD_FOLDER.iterdir()
+        if path.is_file() and path.suffix.lower() == ".pdf"
     ]
 
     if not pdf_files:
         raise HTTPException(
             status_code=404,
-            detail="No uploaded PDF found."
+            detail="No uploaded PDF found. Please upload a PDF first."
         )
 
-    # First uploaded PDF
-    uploaded_filename = pdf_files[0]
-
-    # Remove .pdf
-    base_name = os.path.splitext(uploaded_filename)[0]
-
-    # Example:
-    # Atomic Habits.pdf
-    #       ↓
-    # Atomic Habits_report.pdf
-
-    report_filename = f"{base_name}_report.pdf"
-
-
-    # -------------------------------------------------
-    # Run research graph
-    # -------------------------------------------------
-
-    result = graph.invoke({
-        "topic": request.topic,
+    # Initial graph state
+    initial_state = {
+        "topic": topic,
         "context": "",
-        "documents": [],
+        "documents": pdf_files,
         "draft": "",
         "feedback": "",
         "final_report": "",
         "citations": [],
         "error": ""
-    })
+    }
 
+    try:
+        # Run autonomous research graph
+        result = await run_in_threadpool(
+            graph.invoke,
+            initial_state
+        )
 
-    # -------------------------------------------------
-    # Generate report PDF
-    # -------------------------------------------------
+        final_report = result.get("final_report", "")
+        if not final_report or not str(final_report).strip():
+            raise HTTPException(
+                status_code=500,
+                detail="Research graph did not generate a report."
+            )
+        citations = result.get("citations", []) or []
 
-    pdf_path = generate_pdf(
-        request.topic,
-        result["final_report"],
-        result["citations"]
-    )
+        # Generate PDF
+        pdf_path = await run_in_threadpool(
+            generate_pdf,
+            topic,
+            final_report,
+            citations
+        )
 
+        if not os.path.isfile(pdf_path):
+            raise HTTPException(
+                status_code=500,
+                detail="PDF generation failed."
+            )
 
-    # -------------------------------------------------
-    # Rename generated PDF
-    # -------------------------------------------------
+        report_filename = os.path.basename(pdf_path)
+        print(f"[REPORT] Generated: {report_filename}")
 
-    report_directory = os.path.dirname(pdf_path)
+        return FileResponse(
+            path=pdf_path,
+            filename=report_filename,
+            media_type="application/pdf"
+        )
 
-    final_pdf_path = os.path.join(
-        report_directory,
-        report_filename
-    )
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[REPORT ROUTER ERROR] {e}")
 
-    os.replace(
-        pdf_path,
-        final_pdf_path
-    )
-
-
-    # -------------------------------------------------
-    # Return PDF
-    # -------------------------------------------------
-
-    return FileResponse(
-        path=final_pdf_path,
-        filename=report_filename,
-        media_type="application/pdf"
-    )
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate the research report. Check backend logs."
+        )

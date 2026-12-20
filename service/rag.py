@@ -1,41 +1,56 @@
-from langchain_core.prompts import ChatPromptTemplate
-from service.llm import llm
+from service.llm import invoke_llm
 from service.vector_store import get_retriever
 
 def generate_report(question: str):
+    """Generate a research report using documents stored in FAISS"""
 
+    if not question or not question.strip():
+        return "Please enter a valid research question"
     retriever = get_retriever()
-
     if retriever is None:
-        return "No vector database found."
+        return "No vector database found. Please upload and process PDF documents first"
 
-    docs = retriever.invoke(question)
-    context = "\n\n".join(
-        doc.page_content
-        for doc in docs
-    )
+    try:
+        docs = retriever.invoke(question)
 
-    prompt = ChatPromptTemplate.from_template(
-        """
-        You are a research assistant.
-        Context:
-        {context}
+        if not docs:
+            return "No relevant documents found for this question"
 
-        Question:
-        {question}
+        context = "\n\n".join(
+            doc.page_content for doc in docs
+            if doc.page_content
+        )
 
-        Generate a professional research report.
-        Generate a detailed report with:
+        if not context.strip():
+            return "Retrieved documents contain no readable text"
 
-        1 Introduction
-        2 Main Discussion
-        3 Key Findings
-        4 Conclusion
-        
-        """
-    )
+        prompt = f"""
+You are a professional research assistant.
+Generate a research report using ONLY the provided context.
 
-    chain = prompt | llm
-    response = chain.invoke({"context":context,"question":question})
+Research Question:
+{question}
 
-    return response.content
+Retrieved Context:
+{context}
+
+Instructions:
+1. Do not invent facts, statistics, or references.
+2. Use only information available in the context.
+3. Mention when sufficient information is unavailable.
+4. Organize the report clearly.
+
+Report Structure:
+1. Introduction
+2. Background
+3. Main Discussion
+4. Key Findings
+5. Challenges
+6. Conclusion
+"""
+        response = invoke_llm("research", prompt)
+        return response.content
+
+    except Exception as e:
+        print(f"RAG report generation error: {e}")
+        return f"Unable to generate report: {str(e)}"

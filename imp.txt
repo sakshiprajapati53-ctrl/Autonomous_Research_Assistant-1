@@ -1,0 +1,5 @@
+python -c "from agents.state import ResearchState; print('ResearchState OK')" 
+
+to solve agents folder problem
+
+python -m tests.test_planner

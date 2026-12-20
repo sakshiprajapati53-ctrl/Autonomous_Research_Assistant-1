@@ -6,24 +6,17 @@ from langchain_core.messages import BaseMessage, HumanMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 from service.llm import llm
 
-# ============================================================
 # STATE
-# ============================================================
 
 class ChatState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
     route: str
     research_report: str
 
-
-# ============================================================
 # ROUTER
-# ============================================================
 
 def chatbot_router(state: ChatState):
-
     messages = state["messages"]
-
     if not messages:
         return {"route": "chat"}
 
@@ -64,7 +57,6 @@ research
 """
 
     response = llm.invoke(prompt)
-
     route = response.content.strip().lower()
 
     if "research" in route:
@@ -73,24 +65,16 @@ research
     return {"route": "chat"}
 
 
-# ============================================================
 # NORMAL CHAT NODE
-# ============================================================
 
 def chat_node(state: ChatState):
-
     messages = state["messages"]
-
     response = llm.invoke(messages)
 
-    return {
-        "messages": [response]
-    }
+    return {"messages": [response]}
 
 
-# ============================================================
 # RESEARCH CHAT NODE
-# ============================================================
 
 def research_chat_node(state: ChatState):
 
@@ -196,15 +180,11 @@ builder.add_node(
     "research",
     research_chat_node
 )
-
-
 # START
 builder.add_edge(
     START,
     "router"
 )
-
-
 # ROUTER → CHAT / RESEARCH
 builder.add_conditional_edges(
     "router",
@@ -214,8 +194,6 @@ builder.add_conditional_edges(
         "research": "research"
     }
 )
-
-
 # END
 builder.add_edge(
     "chat",
