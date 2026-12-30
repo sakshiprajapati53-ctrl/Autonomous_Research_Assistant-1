@@ -296,6 +296,16 @@ The objective is to improve the reliability, traceability, and measurable qualit
 
 ---
 
+# Autonomous Research Assistant
+
+<sub>**UNDER ACTIVE DEVELOPMENT — Autonomous Research Assistant 1**</sub>
+
+An AI-powered Autonomous Research Assistant designed to conduct multi-step research, retrieve relevant information, generate structured reports, and provide evidence-backed answers.
+
+The project is currently undergoing architectural improvements with a focus on implementing a **Data Control Harness** to improve research execution control, data validation, observability, reliability, and evaluation.
+
+**Current focus:** Designing and implementing the Data Control Harness around the existing LangGraph multi-agent research workflow.
+
 ## Author
 
 **Sakshi Prajapati**
