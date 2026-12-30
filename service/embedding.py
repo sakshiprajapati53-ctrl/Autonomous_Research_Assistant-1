@@ -13,7 +13,6 @@ def get_embedding_model():
         _embedding_model = HuggingFaceEmbeddings(
             model_name=EMBEDDING_MODEL_NAME
         )
-
         print("[EMBEDDING] Model loaded successfully")
     return _embedding_model
 

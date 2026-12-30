@@ -1,9 +1,6 @@
-#Don't immediately connect an LLM.
-#First we're testing the architecture.
 from typing import Dict, Any
 from agents.state import ResearchState
 from service.llm import invoke_llm
-
 
 def planner_agent(state: ResearchState) -> Dict[str, Any]:
     topic = state.get("topic", "")
@@ -71,7 +68,6 @@ SEARCH_QUERIES:
 - <query 5>
 - <query 6>
 """
-
     # Multi-LLM router
     response = invoke_llm("planner",prompt)
     result = response.content
@@ -106,11 +102,9 @@ SEARCH_QUERIES:
                     research_objectives.append(objective)
 
     # Parse Search Queries
-
     search_queries = []
     if "SEARCH_QUERIES:" in result:
         queries_section = result.split("SEARCH_QUERIES:",1)[1]
-
         for line in queries_section.splitlines():
             line = line.strip()
             if line.startswith("-"):
@@ -119,7 +113,6 @@ SEARCH_QUERIES:
                     search_queries.append(query)
 
     # Safety fallback
-
     if not research_plan:
         research_plan = [
             f"Understand the background and fundamentals of {topic}",
@@ -139,7 +132,6 @@ SEARCH_QUERIES:
         ]
 
     if not search_queries:
-
         search_queries = [
             topic,
             f"{topic} fundamentals",
@@ -149,21 +141,14 @@ SEARCH_QUERIES:
             f"{topic} recent research",
         ]
 
-
-    # ---------------------------------------------------------
-    # Limit queries
-    # ---------------------------------------------------------
-    # Prevent unnecessary API calls during autonomous research.
-
+    # Limit queries :- Prevent unnecessary API calls during autonomous research.
     search_queries = search_queries[:6]
     return {
         "research_plan": research_plan,
         "search_queries": search_queries,
         "research_objectives": research_objectives,
-
         # Keep existing iteration if available
         "iteration": state.get("iteration", 0),
-
         # Planner starts the research process
         "needs_more_research": False,
     }

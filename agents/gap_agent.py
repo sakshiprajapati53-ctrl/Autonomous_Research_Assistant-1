@@ -12,8 +12,7 @@ def gap_agent(state: ResearchState) -> Dict[str, Any]:
     current_iteration = state.get("iteration", 0)
 
     prompt = f"""
-You are a Research Gap Detection Agent.
-
+You are a Research Gap Detection Agent
 Your job is to identify missing information that
 must be researched before the final report can be
 considered sufficiently complete.
@@ -44,7 +43,6 @@ Identify:
    been adequately researched.
 
 Rules:
-
 - Do NOT invent facts.
 - Do NOT answer the missing questions yourself.
 - Only identify what needs additional research.
@@ -54,19 +52,11 @@ Rules:
 Return EXACTLY this format:
 RESEARCH_COMPLETE: YES or NO
 RESEARCH_GAPS:
-
 - <specific research gap>
-- <specific research gap>
-- <specific research gap>
-
 FOLLOW_UP_QUERIES:
-
 - <search query for gap 1>
-- <search query for gap 2>
-- <search query for gap 3>
 
 REASON:
-
 <short explanation of why additional research
 is or is not required>
 """
@@ -141,5 +131,5 @@ is or is not required>
         "search_queries": follow_up_queries,
         "needs_more_research": needs_more_research,
         "gap_analysis": result,
-        "iteration": next_iteration,
+        "iteration": next_iteration
     }

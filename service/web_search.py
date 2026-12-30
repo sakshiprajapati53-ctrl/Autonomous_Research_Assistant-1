@@ -30,9 +30,7 @@ def web_search(query: str, limit: int = 5):
     if limit < 1:
         raise ValueError("Search limit must be at least 1.")
 
-    params = {
-        "q": query.strip(),
-    }
+    params = {"q": query.strip(),}
 
     try:
         response = requests.get(
@@ -74,7 +72,6 @@ def web_search(query: str, limit: int = 5):
                 break
 
         print(f"[WEB SEARCH] Results found: {len(results)}")
-
         return results
 
     except requests.RequestException as e:

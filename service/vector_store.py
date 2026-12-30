@@ -13,7 +13,6 @@ embedding_model = None
 
 def create_vector_store(chunks):
     """Create a new FAISS vector database."""
-
     if not chunks:
         raise ValueError("Cannot create vector store with empty chunks.")
 
@@ -28,7 +27,6 @@ def create_vector_store(chunks):
 
 def load_vector_store():
     """Load an existing FAISS database."""
-
     index_file = DB_PATH / "index.faiss"
     metadata_file = DB_PATH / "index.pkl"
 
@@ -50,9 +48,7 @@ def load_vector_store():
             get_embedding_model(),
             allow_dangerous_deserialization=True
         )
-
         print("[VECTOR STORE] Database loaded successfully.")
-
         return db
 
     except Exception as e:
@@ -62,7 +58,6 @@ def load_vector_store():
 
 def add_documents(chunks):
     """Add new document chunks without deleting existing documents."""
-
     if not chunks:
         raise ValueError("No document chunks provided.")
 

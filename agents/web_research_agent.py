@@ -6,7 +6,7 @@ def web_research_agent(state: ResearchState) -> Dict[str, Any]:
     topic = state.get("topic", "")
     search_queries = state.get("search_queries", [])
 
-    if not search_queries:
+    if not search_queries and topic:
         search_queries = [topic]
 
     web_results = []
@@ -24,9 +24,12 @@ def web_research_agent(state: ResearchState) -> Dict[str, Any]:
     seen = set()
 
     for result in all_results:
-        key = result.get("url")
+        key = result.get("url") or result.get("title")
+
         if not key:
-            key = result.get("title")
+            continue
+        
+        key = key.strip().lower()
 
         if key in seen:
             continue

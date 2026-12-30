@@ -1,38 +1,23 @@
 from typing import TypedDict, Literal, Annotated
-
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
-
 from service.llm import llm
 
-
-# =========================================================
-# STATE
-# =========================================================
-
+# State
 class ChatRouterState(TypedDict):
-
     messages: Annotated[
         list[BaseMessage],
         add_messages
     ]
-
     route: str
 
-
-# =========================================================
-# ROUTER
-# =========================================================
-
+# Router
 def chatbot_router(state: ChatRouterState) -> dict:
-
     messages = state["messages"]
-
     last_message = messages[-1].content
 
     prompt = f"""
 You are a router for an Autonomous Research Assistant.
-
 Classify the user's latest message into ONE of these categories:
 
 1. "chat"
@@ -57,7 +42,6 @@ research
 """
 
     response = llm.invoke(prompt)
-
     route = response.content.strip().lower()
 
     if "research" in route:
